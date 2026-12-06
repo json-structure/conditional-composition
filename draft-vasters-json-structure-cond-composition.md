@@ -6,7 +6,7 @@ category: std
 docname: draft-vasters-json-structure-cond-composition-latest
 submissiontype: IETF  # also: "independent", "editorial", "IAB", or "IRTF"
 number:
-date: 2026-06-09
+date: 2026-12-06
 consensus: true
 v: 3
 area: Web and Internet Transport
@@ -287,9 +287,10 @@ Consider the following schema:
 
 As with every other schema object introduced by this document (`allOf`,
 `anyOf`, `oneOf`, `not`), each of `if`, `then`, and `else` is itself a schema
-object under JSON Structure Core {{JSTRUCT-CORE}} and MUST carry a `type`
-keyword; `properties` alone does not establish that the node is constrained
-to be an `object`.
+object under JSON Structure Core {{JSTRUCT-CORE}}. In a standalone context it
+MUST carry a `type` keyword; `properties` alone does not establish an object
+type. In a typed enclosing context, a fragment MAY omit a type supplied by
+that context.
 
 Here, a JSON node evaluates to `true` if it is an object with a property `a` that is a string; then it must also have a property `b` that is a number:
 
@@ -326,7 +327,9 @@ referencing the extended meta-schema:
 ~~~ json
 {
   "$schema": "https://json-structure.org/meta/extended/v0/#",
-  "$id": "myschema",
+  "$id": "https://example.com/scalar-choice",
+  "name": "ScalarChoice",
+  "type": ["string", "number"],
   "$uses": [
     "JSONStructureConditionalComposition"
   ],
@@ -342,8 +345,9 @@ Conditional composition is enabled by default in the validation meta-schema:
 ~~~ json
 {
   "$schema": "https://json-structure.org/meta/validation/v0/#",
-  "$id": "myschema",
-  "type": "object",
+  "$id": "https://example.com/scalar-choice",
+  "name": "ScalarChoice",
+  "type": ["string", "number"],
   "oneOf" : [
     { "type": "string" },
     { "type": "number" }
