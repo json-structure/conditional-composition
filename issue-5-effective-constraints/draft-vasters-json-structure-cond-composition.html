@@ -13,23 +13,23 @@ schema definitions. In particular, this specification defines the semantics,
 syntax, and constraints for the keywords  allOf ,  anyOf ,  oneOf , and  not ,
 as well as the  if / then / else  conditional construct. 
     " name="description">
-<meta content="xml2rfc 3.34.0" name="generator">
+<meta content="xml2rfc 3.35.0" name="generator">
 <meta content="Internet-Draft" name="keyword">
 <meta content="draft-vasters-json-structure-cond-composition-latest" name="ietf.draft">
 <!-- Generator version information:
-  xml2rfc 3.34.0
-    Python 3.14.5
-    ConfigArgParse 1.7.5
+  xml2rfc 3.35.0
+    Python 3.14.10
+    ConfigArgParse 1.10.2
     google-i18n-address 3.1.1
     intervaltree 3.2.1
     Jinja2 3.1.6
-    lxml 6.1.1
+    lxml 6.2.1
     natsort 8.4.0
-    platformdirs 4.11.0
+    platformdirs 4.14.9
     pycountry 24.6.1
-    PyYAML 6.0.3
-    requests 2.33.1
-    wcwidth 0.8.2
+    PyYAML 6.0.4
+    requests 2.34.2
+    wcwidth 0.9.6
 -->
 <link href="draft-vasters-json-structure-cond-composition.xml" rel="alternate" type="application/rfc+xml">
 <link href="#copyright" rel="license">
@@ -1030,7 +1030,7 @@ svg {
   & :is([stroke="white"], [stroke^="#fff"]) {
     stroke: var(--background-color);
   }
-  & :is([fill="black"], [fill^="#000"], :not([fill])) {
+  & :is([fill="black"], [fill^="#000"], :not([fill], [fill] *)) {
     fill: var(--text-color);
   }
   & :is([fill="white"], [fill^="#fff"]) {
@@ -1045,11 +1045,11 @@ svg {
 <thead><tr>
 <td class="left">Internet-Draft</td>
 <td class="center">JSON Structure: Conditional Composition</td>
-<td class="right">June 2026</td>
+<td class="right">December 2026</td>
 </tr></thead>
 <tfoot><tr>
 <td class="left">Vasters</td>
-<td class="center">Expires 11 December 2026</td>
+<td class="center">Expires 9 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1062,12 +1062,12 @@ svg {
 <dd class="internet-draft">draft-vasters-json-structure-cond-composition-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-06-09" class="published">9 June 2026</time>
+<time datetime="2026-12-06" class="published">6 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2026-12-11">11 December 2026</time></dd>
+<dd class="expires"><time datetime="2027-06-09">9 June 2027</time></dd>
 <dt class="label-authors">Author:</dt>
 <dd class="authors">
 <div class="author">
@@ -1117,7 +1117,7 @@ as well as the <code>if</code>/<code>then</code>/<code>else</code> conditional c
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 11 December 2026.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 9 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1231,6 +1231,83 @@ as well as the <code>if</code>/<code>then</code>/<code>else</code> conditional c
 <p id="section-3-4">Fundamentally, evaluating a JSON node against a schema involves matching the node against the schema's constraints.<a href="#section-3-4" class="pilcrow">¶</a></p>
 <p id="section-3-5">The outcome of evaluating a JSON node against a schema is ultimately a boolean value that states whether the node met all constraints defined in the schema. The evaluation also creates an understanding of which constraint was met for each subschema during evaluation.<a href="#section-3-5" class="pilcrow">¶</a></p>
 <p id="section-3-6">A schema evaluation engine traverses the given JSON node and the schema definition, evaluating the node and the schema recursively. When a conditional composition keyword is encountered, the engine evaluates each subschema independently against the current node and then combines the results as specified by the composition keyword.<a href="#section-3-6" class="pilcrow">¶</a></p>
+<p id="section-3-7">The containing schema's effective non-composition constraints form the base
+<code>B</code>. They remain in force; no operand or branch replaces or weakens them.
+For operands <code>D</code>, condition <code>I</code>, and branches <code>T</code> and <code>E</code>, evaluation is:<a href="#section-3-7" class="pilcrow">¶</a></p>
+<table class="center" id="table-1">
+        <caption><a href="#table-1" class="selfRef">Table 1</a></caption>
+<thead>
+          <tr>
+            <th class="text-left" rowspan="1" colspan="1">Construct</th>
+            <th class="text-left" rowspan="1" colspan="1">Effective constraint</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>allOf</code>
+</td>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>B AND D1 AND ... AND Dn</code>
+</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>anyOf</code>
+</td>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>B AND (D1 OR ... OR Dn)</code>
+</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>oneOf</code>
+</td>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>B AND exactly-one(D1, ..., Dn)</code>
+</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>not</code>
+</td>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>B AND NOT D</code>
+</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>if</code>/<code>then</code>/<code>else</code>
+</td>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>B AND (if I then T else E)</code>
+</td>
+          </tr>
+        </tbody>
+      </table>
+<p id="section-3-9">An omitted conditional branch imposes no constraint. Concurrent composition
+keywords are conjunctive. A redundant constraint does not expand <code>B</code>; a
+contradiction makes the applicable branch unsatisfiable, not malformed.<a href="#section-3-9" class="pilcrow">¶</a></p>
+<p id="section-3-10">In a typed base context, an operand MAY be a constraint fragment that omits
+inherited types and shapes. Constraints on inherited properties are combined
+recursively. A new property MUST declare a type and be permitted by the base's
+additional-property rules. Branch closure includes inherited declared properties;
+a branch cannot reopen a closed base. Without such context, an operand MUST
+be a Core schema. <code>if</code> tests a predicate and <code>not</code> excludes its matching subset;
+neither is required to be a satisfiable narrowing.<a href="#section-3-10" class="pilcrow">¶</a></p>
+<p id="section-3-11">For example, the fragment below narrows an inherited integer without restating
+its type:<a href="#section-3-11" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="section-3-12">
+<pre>
+{
+  "type": "object",
+  "properties": { "score": { "type": "int32" } },
+  "required": ["score"],
+  "additionalProperties": false,
+  "allOf": [{ "properties": { "score": { "minimum": 0 } } }]
+}
+</pre><a href="#section-3-12" class="pilcrow">¶</a>
+</div>
 </section>
 </div>
 <div id="conditional-composition-keywords">
@@ -1244,7 +1321,7 @@ as well as the <code>if</code>/<code>then</code>/<code>else</code> conditional c
         <h3 id="name-allof">
 <a href="#section-4.1" class="section-number selfRef">4.1. </a><a href="#name-allof" class="section-name selfRef"><code>allOf</code></a>
         </h3>
-<p id="section-4.1-1">The value of the <code>allOf</code> keyword MUST be a type-union array containing at least one schema object. A JSON node is valid against <code>allOf</code> if and only if it is valid against every schema in the array.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
+<p id="section-4.1-1">The value of <code>allOf</code> MUST be a non-empty array of schemas or contextual constraint fragments. A JSON node is valid against <code>allOf</code> if and only if it satisfies every operand and the containing base.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
 <p id="section-4.1-2">Consider the following non-schema, which does not define its own type but rather contains an <code>allOf</code> keyword with three subschemas:<a href="#section-4.1-2" class="pilcrow">¶</a></p>
 <div class="lang-json sourcecode" id="section-4.1-3">
 <pre>
@@ -1296,7 +1373,7 @@ as well as the <code>if</code>/<code>then</code>/<code>else</code> conditional c
         <h3 id="name-anyof">
 <a href="#section-4.2" class="section-number selfRef">4.2. </a><a href="#name-anyof" class="section-name selfRef"><code>anyOf</code></a>
         </h3>
-<p id="section-4.2-1">The value of the <code>anyOf</code> keyword MUST be a type-union array containing at least one schema object. A JSON node is valid against <code>anyOf</code> if and only if it is valid against at least one of the schemas in the array.<a href="#section-4.2-1" class="pilcrow">¶</a></p>
+<p id="section-4.2-1">The value of <code>anyOf</code> MUST be a non-empty array of schemas or contextual constraint fragments. A JSON node is valid against <code>anyOf</code> if and only if it satisfies at least one operand and the containing base.<a href="#section-4.2-1" class="pilcrow">¶</a></p>
 <p id="section-4.2-2">Consider the following schema:<a href="#section-4.2-2" class="pilcrow">¶</a></p>
 <div class="lang-json sourcecode" id="section-4.2-3">
 <pre>
@@ -1355,7 +1432,7 @@ as well as the <code>if</code>/<code>then</code>/<code>else</code> conditional c
         <h3 id="name-oneof">
 <a href="#section-4.3" class="section-number selfRef">4.3. </a><a href="#name-oneof" class="section-name selfRef"><code>oneOf</code></a>
         </h3>
-<p id="section-4.3-1">The value of the <code>oneOf</code> keyword MUST be a type-union array containing at least one schema object. A JSON node is valid against <code>oneOf</code> if and only if it is valid against exactly one of the schemas in the array.<a href="#section-4.3-1" class="pilcrow">¶</a></p>
+<p id="section-4.3-1">The value of <code>oneOf</code> MUST be a non-empty array of schemas or contextual constraint fragments. A JSON node is valid against <code>oneOf</code> if and only if it satisfies exactly one operand and the containing base.<a href="#section-4.3-1" class="pilcrow">¶</a></p>
 <p id="section-4.3-2">Consider the following schema:<a href="#section-4.3-2" class="pilcrow">¶</a></p>
 <div class="lang-json sourcecode" id="section-4.3-3">
 <pre>
@@ -1413,7 +1490,7 @@ as well as the <code>if</code>/<code>then</code>/<code>else</code> conditional c
         <h3 id="name-not">
 <a href="#section-4.4" class="section-number selfRef">4.4. </a><a href="#name-not" class="section-name selfRef"><code>not</code></a>
         </h3>
-<p id="section-4.4-1">The value of the keyword <code>not</code> is a single schema object, which MAY be a type union. A JSON node is valid against <code>not</code> if it is not valid against the schema. For example, the schema is written as follows:<a href="#section-4.4-1" class="pilcrow">¶</a></p>
+<p id="section-4.4-1">The value of <code>not</code> MUST be one schema or contextual constraint fragment. A JSON node is valid if it satisfies the containing base and does not satisfy that operand. For example:<a href="#section-4.4-1" class="pilcrow">¶</a></p>
 <div class="lang-json sourcecode" id="section-4.4-2">
 <pre>
 {
@@ -1463,36 +1540,31 @@ as well as the <code>if</code>/<code>then</code>/<code>else</code> conditional c
 }
 </pre><a href="#section-4.5-3" class="pilcrow">¶</a>
 </div>
-<p id="section-4.5-4">As with every other schema object introduced by this document (<code>allOf</code>,
-<code>anyOf</code>, <code>oneOf</code>, <code>not</code>), each of <code>if</code>, <code>then</code>, and <code>else</code> is itself a schema
-object under JSON Structure Core <span>[<a href="#JSTRUCT-CORE" class="cite xref">JSTRUCT-CORE</a>]</span> and MUST carry a <code>type</code>
-keyword; <code>properties</code> alone does not establish that the node is constrained
-to be an <code>object</code>.<a href="#section-4.5-4" class="pilcrow">¶</a></p>
-<p id="section-4.5-5">Here, a JSON node evaluates to <code>true</code> if it is an object with a property <code>a</code> that is a string; then it must also have a property <code>b</code> that is a number:<a href="#section-4.5-5" class="pilcrow">¶</a></p>
-<div class="lang-json sourcecode" id="section-4.5-6">
+<p id="section-4.5-4">Here, a JSON node evaluates to <code>true</code> if it is an object with a property <code>a</code> that is a string; then it must also have a property <code>b</code> that is a number:<a href="#section-4.5-4" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="section-4.5-5">
 <pre>
 {
   "a": "string",
   "b": 42
 }
-</pre><a href="#section-4.5-6" class="pilcrow">¶</a>
+</pre><a href="#section-4.5-5" class="pilcrow">¶</a>
 </div>
-<p id="section-4.5-7">Otherwise, if the JSON node does not have a property <code>a</code> that is a string, it must have a property <code>c</code> that is a boolean:<a href="#section-4.5-7" class="pilcrow">¶</a></p>
-<div class="lang-json sourcecode" id="section-4.5-8">
+<p id="section-4.5-6">Otherwise, if the JSON node does not have a property <code>a</code> that is a string, it must have a property <code>c</code> that is a boolean:<a href="#section-4.5-6" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="section-4.5-7">
 <pre>
 {
   "c": true
 }
-</pre><a href="#section-4.5-8" class="pilcrow">¶</a>
+</pre><a href="#section-4.5-7" class="pilcrow">¶</a>
 </div>
-<p id="section-4.5-9">or<a href="#section-4.5-9" class="pilcrow">¶</a></p>
-<div class="lang-json sourcecode" id="section-4.5-10">
+<p id="section-4.5-8">or<a href="#section-4.5-8" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="section-4.5-9">
 <pre>
 {
   "a": 42,
   "c": false
 }
-</pre><a href="#section-4.5-10" class="pilcrow">¶</a>
+</pre><a href="#section-4.5-9" class="pilcrow">¶</a>
 </div>
 </section>
 </div>
@@ -1502,7 +1574,7 @@ to be an <code>object</code>.<a href="#section-4.5-4" class="pilcrow">¶</a></p>
 <a href="#section-4.6" class="section-number selfRef">4.6. </a><a href="#name-enabling-the-extensions" class="section-name selfRef">Enabling the Extensions</a>
         </h3>
 <p id="section-4.6-1">The conditional composition extensions can be enabled in a schema or meta-schema
-by adding the <code>JSONStructureConditionalComposition</code> key to the <code>$uses</code> clause when
+by adding the <code>JSONSchemaConditionalComposition</code> key to the <code>$uses</code> clause when
 referencing the extended meta-schema:<a href="#section-4.6-1" class="pilcrow">¶</a></p>
 <div class="lang-json sourcecode" id="section-4.6-2">
 <pre>
@@ -1510,7 +1582,7 @@ referencing the extended meta-schema:<a href="#section-4.6-1" class="pilcrow">¶
   "$schema": "https://json-structure.org/meta/extended/v0/#",
   "$id": "myschema",
   "$uses": [
-    "JSONStructureConditionalComposition"
+    "JSONSchemaConditionalComposition"
   ],
   "oneOf" : [
     { "type": "string" },
