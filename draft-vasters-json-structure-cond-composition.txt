@@ -4,8 +4,8 @@
 
 Building Blocks for HTTP APIs                                 C. Vasters
 Internet-Draft                                     Microsoft Corporation
-Intended status: Standards Track                         6 December 2026
-Expires: 9 June 2027
+Intended status: Standards Track                         9 December 2026
+Expires: 12 June 2027
 
 
                 JSON Structure: Conditional Composition
@@ -30,7 +30,6 @@ About This Document
    document may be found at https://datatracker.ietf.org/doc/draft-
    vasters-json-structure-cond-composition/.
 
-
    Source for this draft and an issue tracker can be found at
    https://github.com/json-structure/conditional-composition.
 
@@ -49,7 +48,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 9 June 2027.
+   This Internet-Draft will expire on 12 June 2027.
 
 Copyright Notice
 
@@ -80,9 +79,9 @@ Table of Contents
    5.  Security Considerations
    6.  IANA Considerations
    7.  Normative References
+   Changes from draft-vasters-json-structure-cond-composition-03
    Changes from draft-vasters-json-structure-cond-composition-01
    Changes from draft-vasters-json-structure-cond-composition-00
-   Acknowledgments
    Author's Address
 
 1.  Introduction
@@ -437,14 +436,19 @@ Table of Contents
      "$schema": "https://json-structure.org/meta/extended/v0/#",
      "$id": "https://example.com/scalar-choice",
      "name": "ScalarChoice",
-     "type": ["string", "number"],
+     "$root": "#/definitions/ScalarChoice",
      "$uses": [
        "JSONStructureConditionalComposition"
      ],
-     "oneOf" : [
-       { "type": "string" },
-       { "type": "number" }
-     ]
+     "definitions": {
+       "ScalarChoice": {
+         "type": ["string", "number"],
+         "oneOf": [
+           { "type": "string" },
+           { "type": "number" }
+         ]
+       }
+     }
    }
 
    Conditional composition is enabled by default in the validation meta-
@@ -454,11 +458,16 @@ Table of Contents
      "$schema": "https://json-structure.org/meta/validation/v0/#",
      "$id": "https://example.com/scalar-choice",
      "name": "ScalarChoice",
-     "type": ["string", "number"],
-     "oneOf" : [
-       { "type": "string" },
-       { "type": "number" }
-     ]
+     "$root": "#/definitions/ScalarChoice",
+     "definitions": {
+       "ScalarChoice": {
+         "type": ["string", "number"],
+         "oneOf": [
+           { "type": "string" },
+           { "type": "number" }
+         ]
+       }
+     }
    }
 
 5.  Security Considerations
@@ -491,6 +500,18 @@ Table of Contents
               2119 Key Words", BCP 14, RFC 8174, DOI 10.17487/RFC8174,
               May 2017, <https://www.rfc-editor.org/rfc/rfc8174>.
 
+Changes from draft-vasters-json-structure-cond-composition-03
+
+   *  Defined composition as constraining, not replacing, the containing
+      schema.
+
+   *  Allowed typed contexts to supply operand types and shapes;
+      clarified standalone typing, inherited properties, and closed
+      objects.
+
+   *  Corrected the activation identifier and made the scalar-choice
+      examples designate their root union via $root.
+
 Changes from draft-vasters-json-structure-cond-composition-01
 
    *  Aligned introduction terminology with document title ("Conditional
@@ -503,10 +524,6 @@ Changes from draft-vasters-json-structure-cond-composition-01
 Changes from draft-vasters-json-structure-cond-composition-00
 
    *  No changes; date update only.
-
-Acknowledgments
-
-   TODO acknowledge.
 
 Author's Address
 
