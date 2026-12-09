@@ -30,7 +30,6 @@ About This Document
    document may be found at https://datatracker.ietf.org/doc/draft-
    vasters-json-structure-cond-composition/.
 
-
    Source for this draft and an issue tracker can be found at
    https://github.com/json-structure/conditional-composition.
 
@@ -83,7 +82,6 @@ Table of Contents
    Changes from draft-vasters-json-structure-cond-composition-03
    Changes from draft-vasters-json-structure-cond-composition-01
    Changes from draft-vasters-json-structure-cond-composition-00
-   Acknowledgments
    Author's Address
 
 1.  Introduction
@@ -526,10 +524,6 @@ Changes from draft-vasters-json-structure-cond-composition-01
 Changes from draft-vasters-json-structure-cond-composition-00
 
    *  No changes; date update only.
-
-Acknowledgments
-
-   TODO acknowledge.
 
 Author's Address
 
