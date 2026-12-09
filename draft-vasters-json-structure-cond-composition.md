@@ -6,7 +6,7 @@ category: std
 docname: draft-vasters-json-structure-cond-composition-latest
 submissiontype: IETF  # also: "independent", "editorial", "IAB", or "IRTF"
 number:
-date: 2026-06-09
+date: 2026-12-06
 consensus: true
 v: 3
 area: Web and Internet Transport
@@ -74,13 +74,50 @@ The outcome of evaluating a JSON node against a schema is ultimately a boolean v
 
 A schema evaluation engine traverses the given JSON node and the schema definition, evaluating the node and the schema recursively. When a conditional composition keyword is encountered, the engine evaluates each subschema independently against the current node and then combines the results as specified by the composition keyword.
 
+The containing schema's effective non-composition constraints form the base
+`B`. They remain in force; no operand or branch replaces or weakens them.
+For operands `D`, condition `I`, and branches `T` and `E`, evaluation is:
+
+| Construct | Effective constraint |
+|---|---|
+| `allOf` | `B AND D1 AND ... AND Dn` |
+| `anyOf` | `B AND (D1 OR ... OR Dn)` |
+| `oneOf` | `B AND exactly-one(D1, ..., Dn)` |
+| `not` | `B AND NOT D` |
+| `if`/`then`/`else` | `B AND (if I then T else E)` |
+
+An omitted conditional branch imposes no constraint. Concurrent composition
+keywords are conjunctive. A redundant constraint does not expand `B`; a
+contradiction makes the applicable branch unsatisfiable, not malformed.
+
+In a typed base context, an operand MAY be a constraint fragment that omits
+inherited types and shapes. Constraints on inherited properties are combined
+recursively. A new property MUST declare a type and be permitted by the base's
+additional-property rules. Branch closure includes inherited declared properties;
+a branch cannot reopen a closed base. Without such context, an operand MUST
+be a Core schema. `if` tests a predicate and `not` excludes its matching subset;
+neither is required to be a satisfiable narrowing.
+
+For example, the fragment below narrows an inherited integer without restating
+its type:
+
+~~~json
+{
+  "type": "object",
+  "properties": { "score": { "type": "int32" } },
+  "required": ["score"],
+  "additionalProperties": false,
+  "allOf": [{ "properties": { "score": { "minimum": 0 } } }]
+}
+~~~
+
 # Conditional Composition Keywords {#conditional-composition-keywords}
 
 This section defines several composition keywords that combine schema definitions with evaluation rules. Each keyword has a specific evaluation semantics that determines the outcome of the validation process.
 
 ## `allOf` {#allOf}
 
-The value of the `allOf` keyword MUST be a type-union array containing at least one schema object. A JSON node is valid against `allOf` if and only if it is valid against every schema in the array.
+The value of `allOf` MUST be a non-empty array of schemas or contextual constraint fragments. A JSON node is valid against `allOf` if and only if it satisfies every operand and the containing base.
 
 Consider the following non-schema, which does not define its own type but rather contains an `allOf` keyword with three subschemas:
 
@@ -129,7 +166,7 @@ The JSON node satisfies all constraints defined by all subschemas. Conflicting c
 
 ## `anyOf` {#anyOf}
 
-The value of the `anyOf` keyword MUST be a type-union array containing at least one schema object. A JSON node is valid against `anyOf` if and only if it is valid against at least one of the schemas in the array.
+The value of `anyOf` MUST be a non-empty array of schemas or contextual constraint fragments. A JSON node is valid against `anyOf` if and only if it satisfies at least one operand and the containing base.
 
 Consider the following schema:
 
@@ -185,7 +222,7 @@ Both JSON nodes satisfy the constraints defined by at least one subschema.
 
 ## `oneOf` {#oneOf}
 
-The value of the `oneOf` keyword MUST be a type-union array containing at least one schema object. A JSON node is valid against `oneOf` if and only if it is valid against exactly one of the schemas in the array.
+The value of `oneOf` MUST be a non-empty array of schemas or contextual constraint fragments. A JSON node is valid against `oneOf` if and only if it satisfies exactly one operand and the containing base.
 
 Consider the following schema:
 
@@ -239,7 +276,7 @@ The following JSON node evaluates to `false` because it matches two subschemas:
 
 ## `not` {#not}
 
-The value of the keyword `not` is a single schema object, which MAY be a type union. A JSON node is valid against `not` if it is not valid against the schema. For example, the schema is written as follows:
+The value of `not` MUST be one schema or contextual constraint fragment. A JSON node is valid if it satisfies the containing base and does not satisfy that operand. For example:
 
 ~~~json
 {
@@ -262,18 +299,21 @@ Consider the following schema:
 ~~~json
 {
   "if": {
+    "type": "object",
     "properties": {
       "a": { "type": "string" }
     },
     "required": ["a"]
   },
   "then": {
+    "type": "object",
     "properties": {
       "b": { "type": "number" }
     },
     "required": ["b"]
   },
   "else": {
+    "type": "object",
     "properties": {
       "c": { "type": "boolean" }
     },
