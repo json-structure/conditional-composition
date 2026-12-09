@@ -322,6 +322,13 @@ Consider the following schema:
 }
 ~~~
 
+As with every other schema object introduced by this document (`allOf`,
+`anyOf`, `oneOf`, `not`), each of `if`, `then`, and `else` is itself a schema
+object under JSON Structure Core {{JSTRUCT-CORE}}. In a standalone context it
+MUST carry a `type` keyword; `properties` alone does not establish an object
+type. In a typed enclosing context, a fragment MAY omit a type supplied by
+that context.
+
 Here, a JSON node evaluates to `true` if it is an object with a property `a` that is a string; then it must also have a property `b` that is a number:
 
 ~~~json
@@ -351,15 +358,17 @@ or
 ## Enabling the Extensions {#enabling-the-extensions}
 
 The conditional composition extensions can be enabled in a schema or meta-schema
-by adding the `JSONSchemaConditionalComposition` key to the `$uses` clause when
+by adding the `JSONStructureConditionalComposition` key to the `$uses` clause when
 referencing the extended meta-schema:
 
 ~~~ json
 {
   "$schema": "https://json-structure.org/meta/extended/v0/#",
-  "$id": "myschema",
+  "$id": "https://example.com/scalar-choice",
+  "name": "ScalarChoice",
+  "type": ["string", "number"],
   "$uses": [
-    "JSONSchemaConditionalComposition"
+    "JSONStructureConditionalComposition"
   ],
   "oneOf" : [
     { "type": "string" },
@@ -373,8 +382,9 @@ Conditional composition is enabled by default in the validation meta-schema:
 ~~~ json
 {
   "$schema": "https://json-structure.org/meta/validation/v0/#",
-  "$id": "myschema",
-  "type": "object",
+  "$id": "https://example.com/scalar-choice",
+  "name": "ScalarChoice",
+  "type": ["string", "number"],
   "oneOf" : [
     { "type": "string" },
     { "type": "number" }
