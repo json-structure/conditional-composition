@@ -366,14 +366,19 @@ referencing the extended meta-schema:
   "$schema": "https://json-structure.org/meta/extended/v0/#",
   "$id": "https://example.com/scalar-choice",
   "name": "ScalarChoice",
-  "type": ["string", "number"],
+  "$root": "#/definitions/ScalarChoice",
   "$uses": [
     "JSONStructureConditionalComposition"
   ],
-  "oneOf" : [
-    { "type": "string" },
-    { "type": "number" }
-  ]
+  "definitions": {
+    "ScalarChoice": {
+      "type": ["string", "number"],
+      "oneOf": [
+        { "type": "string" },
+        { "type": "number" }
+      ]
+    }
+  }
 }
 ~~~
 
@@ -384,11 +389,16 @@ Conditional composition is enabled by default in the validation meta-schema:
   "$schema": "https://json-structure.org/meta/validation/v0/#",
   "$id": "https://example.com/scalar-choice",
   "name": "ScalarChoice",
-  "type": ["string", "number"],
-  "oneOf" : [
-    { "type": "string" },
-    { "type": "number" }
-  ]
+  "$root": "#/definitions/ScalarChoice",
+  "definitions": {
+    "ScalarChoice": {
+      "type": ["string", "number"],
+      "oneOf": [
+        { "type": "string" },
+        { "type": "number" }
+      ]
+    }
+  }
 }
 ~~~
 
@@ -411,7 +421,7 @@ This document does not require any IANA actions.
 - Allowed typed contexts to supply operand types and shapes; clarified
   standalone typing, inherited properties, and closed objects.
 - Corrected the activation identifier and made the scalar-choice examples
-  consistent.
+  designate their root union via `$root`.
 
 # Changes from draft-vasters-json-structure-cond-composition-01
 {:numbered="false"}
