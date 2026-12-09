@@ -13,10 +13,6 @@ area: Web and Internet Transport
 workgroup: Building Blocks for HTTP APIs
 keyword: Internet-Draft
 venue:
-  group: TBD
-  type: Working Group
-  mail: TBD
-  arch: TBD
   github: "json-structure/conditional-composition"
   latest: "https://json-structure.github.io/conditional-composition/draft-vasters-json-structure-cond-composition.html"
 
@@ -435,8 +431,3 @@ This document does not require any IANA actions.
 {:numbered="false"}
 
 - No changes; date update only.
-
-# Acknowledgments
-{:numbered="false"}
-
-TODO acknowledge.
