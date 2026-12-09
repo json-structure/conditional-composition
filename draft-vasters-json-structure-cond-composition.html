@@ -1540,31 +1540,37 @@ its type:<a href="#section-3-11" class="pilcrow">¶</a></p>
 }
 </pre><a href="#section-4.5-3" class="pilcrow">¶</a>
 </div>
-<p id="section-4.5-4">Here, a JSON node evaluates to <code>true</code> if it is an object with a property <code>a</code> that is a string; then it must also have a property <code>b</code> that is a number:<a href="#section-4.5-4" class="pilcrow">¶</a></p>
-<div class="lang-json sourcecode" id="section-4.5-5">
+<p id="section-4.5-4">As with every other schema object introduced by this document (<code>allOf</code>,
+<code>anyOf</code>, <code>oneOf</code>, <code>not</code>), each of <code>if</code>, <code>then</code>, and <code>else</code> is itself a schema
+object under JSON Structure Core <span>[<a href="#JSTRUCT-CORE" class="cite xref">JSTRUCT-CORE</a>]</span>. In a standalone context it
+MUST carry a <code>type</code> keyword; <code>properties</code> alone does not establish an object
+type. In a typed enclosing context, a fragment MAY omit a type supplied by
+that context.<a href="#section-4.5-4" class="pilcrow">¶</a></p>
+<p id="section-4.5-5">Here, a JSON node evaluates to <code>true</code> if it is an object with a property <code>a</code> that is a string; then it must also have a property <code>b</code> that is a number:<a href="#section-4.5-5" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="section-4.5-6">
 <pre>
 {
   "a": "string",
   "b": 42
 }
-</pre><a href="#section-4.5-5" class="pilcrow">¶</a>
+</pre><a href="#section-4.5-6" class="pilcrow">¶</a>
 </div>
-<p id="section-4.5-6">Otherwise, if the JSON node does not have a property <code>a</code> that is a string, it must have a property <code>c</code> that is a boolean:<a href="#section-4.5-6" class="pilcrow">¶</a></p>
-<div class="lang-json sourcecode" id="section-4.5-7">
+<p id="section-4.5-7">Otherwise, if the JSON node does not have a property <code>a</code> that is a string, it must have a property <code>c</code> that is a boolean:<a href="#section-4.5-7" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="section-4.5-8">
 <pre>
 {
   "c": true
 }
-</pre><a href="#section-4.5-7" class="pilcrow">¶</a>
+</pre><a href="#section-4.5-8" class="pilcrow">¶</a>
 </div>
-<p id="section-4.5-8">or<a href="#section-4.5-8" class="pilcrow">¶</a></p>
-<div class="lang-json sourcecode" id="section-4.5-9">
+<p id="section-4.5-9">or<a href="#section-4.5-9" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="section-4.5-10">
 <pre>
 {
   "a": 42,
   "c": false
 }
-</pre><a href="#section-4.5-9" class="pilcrow">¶</a>
+</pre><a href="#section-4.5-10" class="pilcrow">¶</a>
 </div>
 </section>
 </div>
@@ -1574,15 +1580,17 @@ its type:<a href="#section-3-11" class="pilcrow">¶</a></p>
 <a href="#section-4.6" class="section-number selfRef">4.6. </a><a href="#name-enabling-the-extensions" class="section-name selfRef">Enabling the Extensions</a>
         </h3>
 <p id="section-4.6-1">The conditional composition extensions can be enabled in a schema or meta-schema
-by adding the <code>JSONSchemaConditionalComposition</code> key to the <code>$uses</code> clause when
+by adding the <code>JSONStructureConditionalComposition</code> key to the <code>$uses</code> clause when
 referencing the extended meta-schema:<a href="#section-4.6-1" class="pilcrow">¶</a></p>
 <div class="lang-json sourcecode" id="section-4.6-2">
 <pre>
 {
   "$schema": "https://json-structure.org/meta/extended/v0/#",
-  "$id": "myschema",
+  "$id": "https://example.com/scalar-choice",
+  "name": "ScalarChoice",
+  "type": ["string", "number"],
   "$uses": [
-    "JSONSchemaConditionalComposition"
+    "JSONStructureConditionalComposition"
   ],
   "oneOf" : [
     { "type": "string" },
@@ -1596,8 +1604,9 @@ referencing the extended meta-schema:<a href="#section-4.6-1" class="pilcrow">¶
 <pre>
 {
   "$schema": "https://json-structure.org/meta/validation/v0/#",
-  "$id": "myschema",
-  "type": "object",
+  "$id": "https://example.com/scalar-choice",
+  "name": "ScalarChoice",
+  "type": ["string", "number"],
   "oneOf" : [
     { "type": "string" },
     { "type": "number" }
