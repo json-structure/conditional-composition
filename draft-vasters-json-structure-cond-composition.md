@@ -6,17 +6,13 @@ category: std
 docname: draft-vasters-json-structure-cond-composition-latest
 submissiontype: IETF  # also: "independent", "editorial", "IAB", or "IRTF"
 number:
-date: 2026-12-06
+date: 2026-12-09
 consensus: true
 v: 3
 area: Web and Internet Transport
 workgroup: Building Blocks for HTTP APIs
 keyword: Internet-Draft
 venue:
-  group: TBD
-  type: Working Group
-  mail: TBD
-  arch: TBD
   github: "json-structure/conditional-composition"
   latest: "https://json-structure.github.io/conditional-composition/draft-vasters-json-structure-cond-composition.html"
 
@@ -366,14 +362,19 @@ referencing the extended meta-schema:
   "$schema": "https://json-structure.org/meta/extended/v0/#",
   "$id": "https://example.com/scalar-choice",
   "name": "ScalarChoice",
-  "type": ["string", "number"],
+  "$root": "#/definitions/ScalarChoice",
   "$uses": [
     "JSONStructureConditionalComposition"
   ],
-  "oneOf" : [
-    { "type": "string" },
-    { "type": "number" }
-  ]
+  "definitions": {
+    "ScalarChoice": {
+      "type": ["string", "number"],
+      "oneOf": [
+        { "type": "string" },
+        { "type": "number" }
+      ]
+    }
+  }
 }
 ~~~
 
@@ -384,11 +385,16 @@ Conditional composition is enabled by default in the validation meta-schema:
   "$schema": "https://json-structure.org/meta/validation/v0/#",
   "$id": "https://example.com/scalar-choice",
   "name": "ScalarChoice",
-  "type": ["string", "number"],
-  "oneOf" : [
-    { "type": "string" },
-    { "type": "number" }
-  ]
+  "$root": "#/definitions/ScalarChoice",
+  "definitions": {
+    "ScalarChoice": {
+      "type": ["string", "number"],
+      "oneOf": [
+        { "type": "string" },
+        { "type": "number" }
+      ]
+    }
+  }
 }
 ~~~
 
@@ -404,6 +410,15 @@ This document does not require any IANA actions.
 
 --- back
 
+# Changes from draft-vasters-json-structure-cond-composition-03
+{:numbered="false"}
+
+- Defined composition as constraining, not replacing, the containing schema.
+- Allowed typed contexts to supply operand types and shapes; clarified
+  standalone typing, inherited properties, and closed objects.
+- Corrected the activation identifier and made the scalar-choice examples
+  designate their root union via `$root`.
+
 # Changes from draft-vasters-json-structure-cond-composition-01
 {:numbered="false"}
 
@@ -416,8 +431,3 @@ This document does not require any IANA actions.
 {:numbered="false"}
 
 - No changes; date update only.
-
-# Acknowledgments
-{:numbered="false"}
-
-TODO acknowledge.
