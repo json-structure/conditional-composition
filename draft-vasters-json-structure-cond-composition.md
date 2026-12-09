@@ -6,7 +6,7 @@ category: std
 docname: draft-vasters-json-structure-cond-composition-latest
 submissiontype: IETF  # also: "independent", "editorial", "IAB", or "IRTF"
 number:
-date: 2026-12-06
+date: 2026-12-09
 consensus: true
 v: 3
 area: Web and Internet Transport
@@ -403,6 +403,15 @@ Conditional composition is enabled by default in the validation meta-schema:
 This document does not require any IANA actions.
 
 --- back
+
+# Changes from draft-vasters-json-structure-cond-composition-03
+{:numbered="false"}
+
+- Defined composition as constraining, not replacing, the containing schema.
+- Allowed typed contexts to supply operand types and shapes; clarified
+  standalone typing, inherited properties, and closed objects.
+- Corrected the activation identifier and made the scalar-choice examples
+  consistent.
 
 # Changes from draft-vasters-json-structure-cond-composition-01
 {:numbered="false"}
